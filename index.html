@@ -8538,10 +8538,22 @@ window.PA_ACCEPT_REF={"Q1":{"kind":"Q","status":"optimal","objective":194.479097
     open(nodes);
   }
 
-  const button = el('button', '验收'); button.type = 'button'; button.className = 'icon-button'; button.id = 'acceptance-open';
-  button.title = '验收测试：把题目交给平台，与参考结果逐项比较'; button.style.cssText = 'width:auto;padding:0 12px;font-size:13px;font-weight:600';
+  const button = el('button', '验收测试'); button.type = 'button'; button.className = 'icon-button'; button.id = 'acceptance-open';
+  button.title = '验收测试：把题目交给平台，与参考结果逐项比较，显示通过或差异';
+  button.style.cssText = 'width:auto;height:34px;padding:0 16px;font-size:14px;font-weight:700;color:#fff;background:#94070a;border:0;border-radius:8px;cursor:pointer;box-shadow:0 1px 4px rgba(148,7,10,.35)';
   button.addEventListener('click', menu);
   host.insertBefore(button, host.firstChild);
+  // Also put a test button on every business-scenario card.
+  function decorate() {
+    for (const card of document.querySelectorAll('.bm-case-card')) {
+      const actions = card.querySelector('.bm-case-actions'), id = actions?.querySelector('[data-id]')?.dataset.id;
+      if (!actions || !id || actions.querySelector('[data-acceptance]') || (REF && !REF[id])) continue;
+      const b = el('button', '验收测试'); b.type = 'button'; b.className = 'btn'; b.dataset.acceptance = id;
+      b.title = '把本题交给平台运行，并与参考结果逐项比较'; b.addEventListener('click', () => run(id)); actions.append(b);
+    }
+  }
+  const view = document.getElementById('view');
+  if (view) { new MutationObserver(decorate).observe(view, {childList: true, subtree: true}); decorate(); }
   P.acceptance = Object.freeze({run, compare: REF ? compareLocal : null});
 })(window.PA);
 
